@@ -1,111 +1,100 @@
+# StudySmart — Data-Driven Study Planner
 
-# 📘 StudySmart – AI-Powered Study Planner
+A Streamlit dashboard that allocates study time using transparent formulas based on exam dates, self-reported confidence, available hours, and workload.
 
-StudySmart is an intelligent study planning application designed to help students manage multiple subjects efficiently, reduce burnout, and stay exam-ready.
-Instead of static timetables, it adapts dynamically using data-driven logic and AI-inspired decision support.
+> **Status:** educational prototype. The current application is rule-based; it does not train a machine-learning model or call an LLM. Scores such as “risk,” “burnout,” and “readiness” are planning heuristics, not validated psychological or academic measures.
 
----
+## Features
 
-## ✨ Key Features
+- Add, update, and delete subjects
+- Track exam dates, planned hours, and confidence
+- Allocate available study time across subjects
+- Display heuristic risk and workload indicators
+- Track confidence history
+- Calculate an exam-readiness estimate
+- Generate weekly hour targets
+- Run a what-if study-hours simulation
+- Show rule-based alerts and recommendations
 
-* **Smart Study Planning**
-  Automatically allocates daily and weekly study hours based on exam urgency, confidence levels, and workload.
+## Tech stack
 
-* **Risk & Burnout Analysis**
-  Identifies high-risk subjects and detects burnout patterns using study hours and confidence trends.
+- Python
+- Streamlit
+- Pandas
+- NumPy
+- CSV-based local persistence
 
-* **Exam Readiness Score**
-  Generates a readiness score (0–100) for each subject to indicate how prepared you are.
+The repository does not currently use scikit-learn for model training despite older documentation referring to ML logic.
 
-* **Confidence Trend Tracking**
-  Visualizes confidence changes over time to guide revision strategies.
+## How the planner works
 
-* **What-If Simulator**
-  Simulates changes in daily study hours and shows how risk levels are affected.
+The application calculates weighted scores from user-entered values. For example, urgency increases as the exam date approaches, while confidence and planned hours affect the displayed priority and workload indicators.
 
-* **AI Study Advisor**
-  Provides personalized, explainable study advice for each subject.
+Because these weights are manually chosen, the outputs should be interpreted as explainable scheduling suggestions rather than predictions.
 
-* **Visual Dashboard**
-  Charts and summaries for quick understanding of progress and priorities.
+## Setup
 
----
+```bash
+git clone https://github.com/PseudoOzone/SmartStudy-AI-Planner.git
+cd SmartStudy-AI-Planner
 
-## 🛠 Tech Stack
+python -m venv .venv
 
-* **Framework:** Streamlit
-* **Language:** Python
-* **Data Processing:** Pandas, NumPy
-* **Analytics / ML Logic:** Scikit-learn
+# Windows
+.venv\Scripts\activate
 
----
+# macOS or Linux
+source .venv/bin/activate
 
-## 📁 Project Structure
-
-```
-StudySmart-AI-Planner/
-│
-├── app.py
-├── requirements.txt
-├── README.md
-|── data/
-    ├── study_data.csv
-    └── confidence_history.csv
+pip install -r requirements.txt
 ```
 
-> Note: CSV files are created automatically when you add or update subjects in the app.
+Run the Streamlit source file included in the repository:
 
----
+```bash
+streamlit run <streamlit-script>.py
+```
 
-## 🚀 How to Run Locally
+For a conventional deployment, rename the main Streamlit source file to `app.py` and run:
 
-1. Clone the repository:
+```bash
+streamlit run app.py
+```
 
-   ```bash
-   git clone https://github.com/your-username/StudySmart-AI-Planner.git
-   cd StudySmart-AI-Planner
-   ```
+## Data storage
 
-2. Install dependencies:
+The prototype writes study-plan and confidence-history records to CSV files under a local `data/` directory.
 
-   ```bash
-   pip install -r requirements.txt
-   ```
+This design is suitable for one local user. It is not safe for a shared hosted deployment because multiple users may read or overwrite the same files.
 
-3. Run the app:
+## Known limitations
 
-   ```bash
-   streamlit run app.py
-   ```
+- CSV loading uses broad exception handling, which can silently replace corrupted or malformed data with an empty table.
+- The application should create and validate the `data/` directory before writing files.
+- There is no authentication or per-user data isolation.
+- Simultaneous writes can corrupt CSV files.
+- The risk formula currently increases one score as daily study hours increase, while some explanatory text suggests the opposite. The formula and narrative should be reconciled.
+- Normalization can divide by zero when all priorities or hour values are zero.
+- Readiness values should be clipped and validated before mapping them into a 0–100 label range.
+- Duplicate subject names can make update and delete operations affect multiple rows.
+- “AI generated” and “AI interpretation” labels in the interface are rule-based text and should be renamed unless an actual model is added.
+- Burnout cannot be inferred reliably from study hours and confidence alone.
 
----
+## Recommended improvements
 
-## 🌐 Deployment
+- move calculations into tested pure functions
+- add input validation and duplicate-subject handling
+- use SQLite for reliable persistence
+- separate data by authenticated user for hosted deployments
+- add unit tests for boundary values and empty datasets
+- document every formula and weight
+- calibrate planning recommendations through user studies before calling them predictive
+- rename the UI to “data-driven” or “adaptive” rather than “AI-powered”
 
-The app can be deployed easily using **Streamlit Community Cloud**, allowing access directly through a browser without local installation.
+## Responsible use
 
----
+The dashboard can help structure revision, but it should not be used to diagnose burnout, mental-health conditions, or academic ability. Users should adjust recommendations based on sleep, health, course difficulty, and professional guidance.
 
-## 📌 Use Cases
+## License
 
-* Exam preparation across multiple subjects
-* Avoiding last-minute cramming
-* Tracking study confidence over time
-* Making data-driven study decisions
-
----
-
-## 📈 Future Improvements
-
-* GPT-powered natural language coaching
-* Notification and reminder system
-* Exam score prediction
-* Mobile-friendly UI
-
----
-
-## 📄 License
-
-This project is for educational and personal use.
-
----
+Educational and personal use only unless a separate license file states otherwise.
